@@ -1,0 +1,20 @@
+#!/bin/bash
+sleep 20
+
+DISK=$(lsblk -bno NAME,SIZE | grep 1073741824 | head -n 1 | awk '{print $1}')
+
+if [ -z "$DISK" ]; then
+  echo "1GiB Disk not found" exit 1
+fi
+
+DEVICE="/dev/$DISK"
+
+if ! blkid $DEVICE; then
+  mkfs -t xfs $DEVICE
+fi
+
+mkdir -p /data
+mount $DEVICE /data
+
+UUID=$(blkid -s UUID -o value $DEVICE)
+echo "UUID=$UUID /data xfs defaults,nofail 0 2" >> /etc/fstab
